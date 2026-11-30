@@ -1,0 +1,15 @@
+# Reference template. In the real deployment user-data.sh generates this file
+# with the values read from SSM Parameter Store.
+# Do NOT store real credentials here or commit the generated file.
+[options]
+admin_passwd = <ADMIN_PASSWD>        ; /odoo/prod/admin_passwd
+db_host = <RDS_ENDPOINT>
+db_port = 5432
+db_user = <DB_USER>                  ; /odoo/prod/db_user
+db_password = <DB_PASSWORD>          ; /odoo/prod/db_password
+db_name = odoo
+http_port = 8069
+http_interface = 0.0.0.0
+proxy_mode = True                    ; required behind the ALB
+list_db = False                      ; hides the database manager
+data_dir = /var/lib/odoo             ; mounted from EFS

@@ -1,0 +1,12 @@
+# Reference: this is the file that user-data.sh generates on every instance.
+# ${EFS_MOUNT} = /mnt/odoo-data (EFS shared by all replicas)
+services:
+  odoo:
+    image: odoo:19.0
+    container_name: odoo_piloto
+    ports:
+      - "80:8069"            # the ALB and the Target Group use port 80
+    volumes:
+      - /mnt/odoo-data:/var/lib/odoo          # shared filestore (EFS)
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro    # configuration generated at boot
+    restart: always

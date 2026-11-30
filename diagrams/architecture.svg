@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1040" width="1800" height="1040" font-family="'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif">
+<title>Odoo on AWS - High-Availability 3-Tier Architecture</title>
+<desc>Users reach an Application Load Balancer in the public subnets through the Internet Gateway. An Auto Scaling Group of EC2 instances running Odoo in Docker, in private subnets across two Availability Zones, shares storage on Amazon EFS and uses RDS PostgreSQL Multi-AZ in the data subnets.</desc>
+<defs>
+<marker id="m-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#232f3e"/></marker>
+<marker id="m-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b3fa0"/></marker>
+<marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1a73e8"/></marker>
+<marker id="m-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker>
+<marker id="m-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker>
+<marker id="m-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker>
+<marker id="m-asg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d86613"/></marker>
+</defs>
+<rect x="0" y="0" width="1800" height="1040" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5" />
+<text x="900" y="38" font-size="26" font-weight="bold" fill="#232f3e" text-anchor="middle" >Odoo on AWS · High-Availability 3-Tier Architecture</text>
+<text x="900" y="62" font-size="14" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >Region us-east-1 · 2 Availability Zones · ALB + Auto Scaling Group + EFS + RDS PostgreSQL Multi-AZ</text>
+<rect x="235" y="90" width="1225" height="920" rx="10" fill="#fcfcfd" stroke="#8c4fff" stroke-width="2.5" />
+<text x="255" y="115" font-size="14" font-weight="bold" fill="#6a2fd6" text-anchor="start" >VPC odoo-vpc · 10.0.0.0/16 · us-east-1</text>
+<rect x="380" y="130" width="520" height="855" rx="10" fill="none" stroke="#e07b00" stroke-width="1.6" stroke-dasharray="7 5" />
+<text x="640" y="152" font-size="13" font-weight="bold" fill="#b85f00" text-anchor="middle" >Availability Zone A · us-east-1a</text>
+<rect x="920" y="130" width="520" height="855" rx="10" fill="none" stroke="#e07b00" stroke-width="1.6" stroke-dasharray="7 5" />
+<text x="1180" y="152" font-size="13" font-weight="bold" fill="#b85f00" text-anchor="middle" >Availability Zone B · us-east-1b</text>
+<rect x="395" y="170" width="490" height="205" rx="8" fill="#e7f4e0" stroke="#5a9e3a" stroke-width="1.4" />
+<text x="873" y="191" font-size="12" font-weight="normal" fill="#3d7a22" text-anchor="end" >odoo-subnet-public1 · 10.0.1.0/24</text>
+<rect x="935" y="170" width="490" height="205" rx="8" fill="#e7f4e0" stroke="#5a9e3a" stroke-width="1.4" />
+<text x="1413" y="191" font-size="12" font-weight="normal" fill="#3d7a22" text-anchor="end" >odoo-subnet-public2 · 10.0.2.0/24</text>
+<rect x="395" y="405" width="490" height="310" rx="8" fill="#e3effa" stroke="#3a78b5" stroke-width="1.4" />
+<text x="873" y="705" font-size="12" font-weight="normal" fill="#3a78b5" text-anchor="end" >odoo-subnet-private1 · 10.0.3.0/24</text>
+<rect x="935" y="405" width="490" height="310" rx="8" fill="#e3effa" stroke="#3a78b5" stroke-width="1.4" />
+<text x="1413" y="705" font-size="12" font-weight="normal" fill="#3a78b5" text-anchor="end" >odoo-subnet-private2 · 10.0.4.0/24</text>
+<rect x="395" y="745" width="490" height="215" rx="8" fill="#ece8f8" stroke="#6b5bb5" stroke-width="1.4" />
+<text x="873" y="950" font-size="12" font-weight="normal" fill="#6b5bb5" text-anchor="end" >odoo-subnet-private3 · 10.0.5.0/24</text>
+<rect x="935" y="745" width="490" height="215" rx="8" fill="#ece8f8" stroke="#6b5bb5" stroke-width="1.4" />
+<text x="1413" y="950" font-size="12" font-weight="normal" fill="#6b5bb5" text-anchor="end" >odoo-subnet-private4 · 10.0.6.0/24</text>
+<rect x="255" y="168" width="105" height="44" rx="8" fill="#5a9e3a" stroke="none" stroke-width="1.5" />
+<text x="307" y="187" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >TIER 1</text>
+<text x="307" y="203" font-size="11" font-weight="normal" fill="#fff" text-anchor="middle" >Presentation</text>
+<rect x="255" y="538" width="105" height="44" rx="8" fill="#3a78b5" stroke="none" stroke-width="1.5" />
+<text x="307" y="557" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >TIER 2</text>
+<text x="307" y="573" font-size="11" font-weight="normal" fill="#fff" text-anchor="middle" >Application</text>
+<rect x="255" y="830" width="105" height="44" rx="8" fill="#6b5bb5" stroke="none" stroke-width="1.5" />
+<text x="307" y="849" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >TIER 3</text>
+<text x="307" y="865" font-size="11" font-weight="normal" fill="#fff" text-anchor="middle" >Data</text>
+<circle cx="50" cy="243" r="10" fill="#232f3e"/>
+<path d="M31 276 Q31 256 50 256 Q69 256 69 276 Z" fill="#232f3e"/>
+<text x="50" y="300" font-size="12" font-weight="normal" fill="#232f3e" text-anchor="middle" >Users</text>
+<path d="M120 272 a13 13 0 0 1 2 -26 a18 18 0 0 1 34 -4 a14 14 0 0 1 4 30 z" fill="#fff" stroke="#232f3e" stroke-width="2"/>
+<text x="140" y="300" font-size="12" font-weight="normal" fill="#232f3e" text-anchor="middle" >Internet</text>
+<path d="M74 258 H110" fill="none" stroke="#232f3e" stroke-width="2" marker-end="url(#m-dark)"/>
+<path d="M164 257 H208" fill="none" stroke="#232f3e" stroke-width="2" marker-end="url(#m-dark)"/>
+<circle cx="235" cy="257" r="24" fill="#8c4fff"/>
+<text x="235" y="261" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle" >IGW</text>
+<text x="235" y="222" font-size="11" font-weight="normal" fill="#232f3e" text-anchor="middle" >Internet Gateway</text>
+<path d="M259 257 H848" fill="none" stroke="#232f3e" stroke-width="2.4" marker-end="url(#m-dark)"/>
+<text x="420" y="247" font-size="11" font-weight="bold" fill="#232f3e" text-anchor="start" >HTTP :80</text>
+<rect x="430" y="290" width="60" height="60" rx="6" fill="#8c4fff" stroke="none" stroke-width="1.5" />
+<text x="460.0" y="323.6666666666667" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >NAT</text>
+<text x="500" y="315" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >NAT Gateway</text>
+<text x="500" y="331" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="start" >Internet egress</text>
+<rect x="640" y="290" width="60" height="60" rx="6" fill="#ed7100" stroke="none" stroke-width="1.5" />
+<text x="670.0" y="323.6666666666667" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >EC2</text>
+<text x="710" y="311" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >Bastion Host</text>
+<text x="710" y="327" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="start" >t3.large · SGec2</text>
+<text x="710" y="343" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="start" >admin access</text>
+<path d="M670 257 V288" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-purple)"/>
+<text x="678" y="277" font-size="10" font-weight="normal" fill="#7b3fa0" text-anchor="start" >SSH :22</text>
+<path d="M430 320 H235 V283" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-blue)"/>
+<text x="300" y="313" font-size="10" font-weight="normal" fill="#1a73e8" text-anchor="start" >outbound via NAT</text>
+<rect x="850" y="225" width="120" height="64" rx="10" fill="#8c4fff" stroke="none" stroke-width="1.5" />
+<text x="910" y="251" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle" >ALB</text>
+<text x="910" y="272" font-size="11" font-weight="normal" fill="#fff" text-anchor="middle" >odoo-1</text>
+<text x="985" y="285" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >Application Load Balancer</text>
+<text x="985" y="300" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="start" >internet-facing · HTTP :80 listener</text>
+<text x="985" y="315" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="start" >Target group odoo-1 · SGalb</text>
+<text x="985" y="330" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="start" >health check /web/login (200-399)</text>
+<text x="945" y="363" font-size="10.5" font-weight="normal" fill="#b45309" text-anchor="start" font-style="italic">Note: NAT Gateway and Bastion in AZ A only (single point of failure)</text>
+<path d="M910 289 V390 H555 V460" fill="none" stroke="#232f3e" stroke-width="2" marker-end="url(#m-dark)"/>
+<path d="M910 390 H1035 V460" fill="none" stroke="#232f3e" stroke-width="2" marker-end="url(#m-dark)"/>
+<text x="918" y="352" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >HTTP :80</text>
+<rect x="410" y="430" width="1000" height="138" rx="10" fill="#ed7100" stroke="#d86613" stroke-width="2" stroke-dasharray="8 5" fill-opacity="0.05"/>
+<text x="820" y="560" font-size="12" font-weight="bold" fill="#d86613" text-anchor="middle" >Auto Scaling Group 'odoo' · min 2 / max 4</text>
+<rect x="420" y="462" width="170" height="83" rx="8" fill="#fff" stroke="#ed7100" stroke-width="1.6" />
+<rect x="428" y="470" width="34" height="34" rx="6" fill="#ed7100" stroke="none" stroke-width="1.5" />
+<text x="445.0" y="490.6666666666667" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >EC2</text>
+<text x="470" y="486" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >EC2 · Odoo</text>
+<text x="470" y="501" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >t3.large · SGec2</text>
+<text x="430" y="521" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >Docker · odoo:19.0</text>
+<text x="430" y="535" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >port 80 → 8069</text>
+<rect x="605" y="462" width="70" height="83" rx="8" fill="#fff" stroke="#9aa3ad" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="640" y="500" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >+ ASG</text>
+<text x="640" y="516" font-size="10" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >up to 4</text>
+<rect x="950" y="462" width="170" height="83" rx="8" fill="#fff" stroke="#ed7100" stroke-width="1.6" />
+<rect x="958" y="470" width="34" height="34" rx="6" fill="#ed7100" stroke="none" stroke-width="1.5" />
+<text x="975.0" y="490.6666666666667" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >EC2</text>
+<text x="1000" y="486" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >EC2 · Odoo</text>
+<text x="1000" y="501" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >t3.large · SGec2</text>
+<text x="960" y="521" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >Docker · odoo:19.0</text>
+<text x="960" y="535" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >port 80 → 8069</text>
+<rect x="1135" y="462" width="70" height="83" rx="8" fill="#fff" stroke="#9aa3ad" stroke-width="1.3" stroke-dasharray="5 4" />
+<text x="1170" y="500" font-size="11" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >+ ASG</text>
+<text x="1170" y="516" font-size="10" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >up to 4</text>
+<path d="M460 462 V352" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-blue)"/>
+<text x="468" y="420" font-size="10" font-weight="normal" fill="#1a73e8" text-anchor="start" >downloads · SSM</text>
+<rect x="700" y="615" width="400" height="65" rx="8" fill="#fff" stroke="#3f8624" stroke-width="2" />
+<rect x="708" y="625" width="44" height="44" rx="6" fill="#3f8624" stroke="none" stroke-width="1.5" />
+<text x="730.0" y="650.6666666666666" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >EFS</text>
+<text x="762" y="641" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >Amazon EFS · shared storage</text>
+<text x="762" y="657" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >mount targets in the private subnets</text>
+<text x="762" y="672" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >/mnt/odoo-data → /var/lib/odoo · SGefs :2049</text>
+<path d="M505 545 V592 H790 V613" fill="none" stroke="#2e7d32" stroke-width="2" marker-end="url(#m-green)"/>
+<path d="M1035 545 V613" fill="none" stroke="#2e7d32" stroke-width="2" marker-end="url(#m-green)"/>
+<text x="560" y="586" font-size="10.5" font-weight="normal" fill="#2e7d32" text-anchor="start" >NFS :2049</text>
+<path d="M455 545 V788" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#m-orange)"/>
+<path d="M1125 545 V730 H500 V788" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#m-orange)"/>
+<text x="1000" y="724" font-size="10.5" font-weight="normal" fill="#c2410c" text-anchor="middle" >PostgreSQL :5432</text>
+<rect x="420" y="790" width="170" height="90" rx="8" fill="#fff" stroke="#3b48cc" stroke-width="2" />
+<rect x="428" y="798" width="34" height="34" rx="6" fill="#3b48cc" stroke="none" stroke-width="1.5" />
+<text x="445.0" y="818.5" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle" >RDS</text>
+<text x="470" y="814" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >RDS PostgreSQL</text>
+<text x="470" y="829" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >primary instance</text>
+<text x="430" y="851" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >db.t3.micro · 20 GiB gp2</text>
+<text x="430" y="866" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >DB odoo · SGpostgres</text>
+<rect x="950" y="790" width="170" height="90" rx="8" fill="#fff" stroke="#3b48cc" stroke-width="2" />
+<rect x="958" y="798" width="34" height="34" rx="6" fill="#3b48cc" stroke="none" stroke-width="1.5" />
+<text x="975.0" y="818.5" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle" >RDS</text>
+<text x="1000" y="814" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >RDS PostgreSQL</text>
+<text x="1000" y="829" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >standby instance</text>
+<text x="960" y="851" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >automatic failover</text>
+<text x="960" y="866" font-size="10.5" font-weight="normal" fill="#232f3e" text-anchor="start" >Multi-AZ · SGpostgres</text>
+<path d="M592 835 H948" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#m-orange)"/>
+<text x="770" y="826" font-size="11" font-weight="normal" fill="#c2410c" text-anchor="middle" >synchronous replication (Multi-AZ)</text>
+<text x="770" y="885" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >DB subnet group 'odoo' (private3 + private4)</text>
+<rect x="1480" y="215" width="300" height="85" rx="8" fill="#f6f6f7" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="6 4" />
+<rect x="1490" y="232" width="40" height="40" rx="6" fill="#b9a3e3" stroke="none" stroke-width="1.5" />
+<text x="1510.0" y="255.66666666666666" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >R53</text>
+<text x="1540" y="246" font-size="12" font-weight="bold" fill="#5f6b7a" text-anchor="start" >Route 53 + ACM</text>
+<text x="1540" y="263" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >custom DNS and HTTPS certificate</text>
+<text x="1540" y="278" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >proposed · not deployed</text>
+<path d="M1478 257 H974" fill="none" stroke="#8a8f98" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-gray)"/>
+<text x="1226" y="249" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="middle" >DNS / HTTPS (proposed)</text>
+<rect x="1480" y="335" width="300" height="85" rx="8" fill="#fff" stroke="#ed7100" stroke-width="1.6" />
+<rect x="1490" y="352" width="40" height="40" rx="6" fill="#ed7100" stroke="none" stroke-width="1.5" />
+<text x="1510.0" y="376.0" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle" >LT</text>
+<text x="1540" y="366" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >Launch Template odoo-az</text>
+<text x="1540" y="383" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >AMI odoo-az (built from odoo-bh)</text>
+<text x="1540" y="398" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >t3.large · SGec2 · IAM profile</text>
+<path d="M1478 377 H1380 V428" fill="none" stroke="#d86613" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-asg)"/>
+<rect x="1480" y="455" width="300" height="82" rx="8" fill="#fff" stroke="#e7157b" stroke-width="1.6" />
+<rect x="1490" y="472" width="40" height="40" rx="6" fill="#e7157b" stroke="none" stroke-width="1.5" />
+<text x="1510.0" y="495.6666666666667" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >SSM</text>
+<text x="1540" y="477" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >Parameter Store (SSM)</text>
+<text x="1540" y="493" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >/odoo/prod/db_user</text>
+<text x="1540" y="508" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >/odoo/prod/db_password</text>
+<text x="1540" y="523" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >/odoo/prod/admin_passwd</text>
+<path d="M1410 495 H1478" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-blue)"/>
+<text x="1444" y="488" font-size="10" font-weight="normal" fill="#1a73e8" text-anchor="middle" >via NAT</text>
+<rect x="1480" y="556" width="300" height="70" rx="8" fill="#f6f6f7" stroke="#8a8f98" stroke-width="1.5" stroke-dasharray="6 4" />
+<rect x="1490" y="572" width="38" height="38" rx="6" fill="#d8a3bf" stroke="none" stroke-width="1.5" />
+<text x="1509.0" y="594.6666666666666" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >CW</text>
+<text x="1540" y="585" font-size="12" font-weight="bold" fill="#5f6b7a" text-anchor="start" >CloudWatch</text>
+<text x="1540" y="601" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >basic EC2 / ALB / ASG metrics</text>
+<text x="1540" y="616" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >alarms and logs: proposed</text>
+<path d="M1410 552 H1440 V591 H1478" fill="none" stroke="#8a8f98" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-gray)"/>
+<rect x="1480" y="646" width="300" height="62" rx="8" fill="#fff" stroke="#c7131f" stroke-width="1.6" />
+<rect x="1490" y="658" width="38" height="38" rx="6" fill="#dd344c" stroke="none" stroke-width="1.5" />
+<text x="1509.0" y="680.6666666666666" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" >IAM</text>
+<text x="1540" y="676" font-size="12" font-weight="bold" fill="#232f3e" text-anchor="start" >IAM Instance Profile</text>
+<text x="1540" y="693" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >LabInstanceProfile (SSM read access)</text>
+<rect x="1480" y="732" width="300" height="270" rx="8" fill="#fff" stroke="#c9ced6" stroke-width="1.2" />
+<text x="1495" y="757" font-size="13" font-weight="bold" fill="#232f3e" text-anchor="start" >Legend</text>
+<path d="M1495 782 H1545" fill="none" stroke="#232f3e" stroke-width="2" marker-end="url(#m-dark)"/>
+<text x="1558" y="786" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >User traffic (HTTP :80)</text>
+<path d="M1495 809 H1545" fill="none" stroke="#7b3fa0" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-purple)"/>
+<text x="1558" y="813" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >SSH administration :22</text>
+<path d="M1495 836 H1545" fill="none" stroke="#1a73e8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-blue)"/>
+<text x="1558" y="840" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >Internet egress via NAT</text>
+<path d="M1495 863 H1545" fill="none" stroke="#2e7d32" stroke-width="2" marker-end="url(#m-green)"/>
+<text x="1558" y="867" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >NFS :2049 (shared EFS)</text>
+<path d="M1495 890 H1545" fill="none" stroke="#c2410c" stroke-width="2" marker-end="url(#m-orange)"/>
+<text x="1558" y="894" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >PostgreSQL :5432 / replication</text>
+<path d="M1495 917 H1545" fill="none" stroke="#8a8f98" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-gray)"/>
+<text x="1558" y="921" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >Proposed service (not deployed)</text>
+<rect x="1495" y="936" width="50" height="16" rx="4" fill="#ed7100" stroke="#d86613" stroke-width="1.6" stroke-dasharray="6 4" fill-opacity="0.08"/>
+<text x="1558" y="948" font-size="11.5" font-weight="normal" fill="#232f3e" text-anchor="start" >Auto Scaling Group</text>
+<text x="1495" y="973" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >Security Groups: SGalb · SGec2 · SGefs ·</text>
+<text x="1495" y="988" font-size="10.5" font-weight="normal" fill="#5f6b7a" text-anchor="start" >SGpostgres (one per component)</text>
+</svg>

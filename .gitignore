@@ -1,0 +1,24 @@
+# Keys and credentials
+*.pem
+*.key
+*.ppk
+.env
+.env.*
+credentials
+secrets.*
+
+# Files generated on the instances (they contain secrets)
+odoo.conf
+!odoo.conf.example
+
+# Terraform / IaC (for future versions)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
